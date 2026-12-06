@@ -1,0 +1,72 @@
+# CVE Sentinel sample configuration (Req 21.5).
+# Every supported key is listed with its default. Copy to config.yaml and edit.
+# Precedence: CLI options > CVE_SENTINEL_<SECTION>__<KEY> env vars > this file.
+# Secrets (passwords, tokens, API keys, private keys) MUST NOT be set here;
+# use environment variables or cloud provider credential chains.
+
+# CVE record API settings.
+api:
+  # Base URL of the CVE Services API. Verify against cve.org.
+  base_url: https://cveawg.mitre.org/api
+  # Per-request timeout in seconds (> 0).
+  timeout_s: 30.0
+  # Optional text appended to the User-Agent header.
+  user_agent_suffix: ""
+
+# Client-side rate limiting for API requests.
+rate_limit:
+  # Sustained requests per second (> 0).
+  requests_per_second: 1.0
+  # Maximum burst size (>= 1).
+  burst: 1
+
+# Local cache of CVE records.
+cache:
+  # Storage backend: sqlite or json.
+  backend: sqlite
+  # Cache location.
+  path: .cve_sentinel_cache
+  # Time-to-live in hours (>= 0).
+  ttl_hours: 24.0
+
+# Optional outbound proxy. Do not embed credentials in proxy URLs.
+proxy:
+  # Proxy URL for HTTP requests (null for none).
+  http: null
+  # Proxy URL for HTTPS requests (null for none).
+  https: null
+  # Hosts that bypass the proxy.
+  no_proxy: []
+
+# Scan execution settings.
+scan:
+  # Number of targets scanned in parallel (>= 1).
+  concurrency: 4
+  # Connection timeout in seconds (> 0).
+  connect_timeout_s: 10.0
+  # Path to an SSH known_hosts file (null to use the system default).
+  ssh_known_hosts: null
+
+# Cloud scanning scope.
+cloud:
+  # AWS regions to scan, e.g. [us-east-1, eu-west-1].
+  aws_regions: []
+  # Azure subscription IDs to scan.
+  azure_subscriptions: []
+  # GCP project IDs to scan.
+  gcp_projects: []
+
+# Detection Pack locations.
+packs:
+  # Directories containing YAML Detection Packs.
+  directories: []
+  # Directories from which Python Detection Packs may be loaded (explicit opt-in).
+  python_pack_directories: []
+
+# Report output.
+report:
+  # Directory where reports are written.
+  output_dir: reports
+  # Report formats: any of json, sarif, html.
+  formats:
+    - json

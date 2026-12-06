@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+dist/
+build/
+.cve_sentinel_cache/
+/config.yaml
+reports/
+.env
+*.pem
+*.key
+.DS_Store

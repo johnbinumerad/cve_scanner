@@ -1,0 +1,433 @@
+# Brotli Detection Pack for CVE-2026-111497 (Req 15). Rules are added in tasks 16.2/16.3.
+# Pack data are HINTS: on conflict with the retrieved CVE record, the record wins (Req 15.9).
+schema_version: "1"
+name: brotli
+version: "0.1.0"
+cve_ids:
+  - CVE-2026-111497
+aliases:
+  - Broccoli2Shell
+  - Node2Shell
+  - HTTP2Shell
+
+fingerprints:
+  # --- Google brotli (upstream C decoder), 1.0.3 through 1.2.0 inclusive (Req 15.2)
+  - name: brotli
+    purl: pkg:generic/google/brotli
+    cpes:
+      - "cpe:2.3:a:google:brotli:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    version_type: semver
+    ranges:
+      - {lower: "1.0.3", upper: "1.2.0", lower_inclusive: true, upper_inclusive: true, scheme: semver}
+    shared_libs: ["libbrotlidec.so*", "libbrotlienc.so*"]
+    symbols: ["BrotliDecoderDecompressStream"]
+    version_pattern: '(?i)brotli[ \t:=/_-]{0,3}v?(\d{1,4}\.\d{1,4}\.\d{1,4})(?![\d.])'
+    binaries: ["brotli"]
+
+  # --- Node.js (Req 15.3): <22.23.4, [23.0.0, 24.22.1), [25.0.0, 26.12.1)
+  - name: node
+    purl: pkg:generic/nodejs/node
+    cpes:
+      - "cpe:2.3:a:nodejs:node.js:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    version_type: semver
+    ranges:
+      - {upper: "22.23.4", upper_inclusive: false, scheme: semver}
+      - {lower: "23.0.0", upper: "24.22.1", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+      - {lower: "25.0.0", upper: "26.12.1", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+    binaries: ["node"]
+    symbols: ["BrotliDecoderDecompressStream"]
+
+  # --- Bun <= 1.4.3 (Req 15.4)
+  - name: bun
+    purl: pkg:generic/oven-sh/bun
+    cpes:
+      - "cpe:2.3:a:bun:bun:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    version_type: semver
+    ranges:
+      - {upper: "1.4.3", upper_inclusive: true, scheme: semver}
+    binaries: ["bun"]
+
+  # --- Python brotlicffi < 1.2.1.0 (Req 15.5)
+  - name: brotlicffi
+    purl: pkg:pypi/brotlicffi
+    ecosystem: pypi
+    version_type: pep440
+    ranges:
+      - {upper: "1.2.1.0", upper_inclusive: false, scheme: pep440}
+
+  # --- Python brotli binding (Req 15.5). Range follows upstream (1.0.3-1.2.0); not
+  # separately verified for the PyPI release numbering.
+  - name: brotli
+    purl: pkg:pypi/brotli
+    ecosystem: pypi
+    version_type: pep440
+    ranges:
+      - {lower: "1.0.3", upper: "1.2.0", lower_inclusive: true, upper_inclusive: true, scheme: pep440}
+
+  # --- Python packages that can pull in a vulnerable brotli binding (Req 15.6).
+  # No ranges: exposure depends on the installed brotli/brotlicffi, not on these packages.
+  - {name: urllib3, purl: pkg:pypi/urllib3, ecosystem: pypi, version_type: pep440}
+  - {name: requests, purl: pkg:pypi/requests, ecosystem: pypi, version_type: pep440}
+  - {name: httpx, purl: pkg:pypi/httpx, ecosystem: pypi, version_type: pep440}
+  - {name: aiohttp, purl: pkg:pypi/aiohttp, ecosystem: pypi, version_type: pep440}
+
+  # --- .NET System.IO.Compression.BrotliStream (Req 15.7). Ranges from third-party
+  # reporting (Semgrep): 8.0 <8.0.33, 9.0 <9.0.22, 10.0 <10.0.14. Unverified.
+  - name: System.IO.Compression.BrotliStream
+    purl: pkg:generic/dotnet/system.io.compression.brotlistream
+    cpes:
+      - "cpe:2.3:a:microsoft:.net:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    version_type: semver
+    ranges:
+      - {lower: "8.0.0", upper: "8.0.33", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+      - {lower: "9.0.0", upper: "9.0.22", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+      - {lower: "10.0.0", upper: "10.0.14", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+    shared_libs: ["System.IO.Compression.Native*"]
+
+  # --- Envoy Proxy (Req 15.7). Third-party reports list fixed releases 1.36.12, 1.37.8,
+  # 1.38.6, 1.39.3 and 1.40.0; lower bounds not verified, so ranges stay empty here and
+  # the retrieved CVE record decides.
+  - name: envoy
+    purl: pkg:generic/envoyproxy/envoy
+    cpes:
+      - "cpe:2.3:a:envoyproxy:envoy:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    version_type: semver
+    binaries: ["envoy"]
+
+  # --- Istio (Req 15.7). Third-party reports: 1.29.0-1.29.8, 1.30.0-1.30.5, 1.31.0-1.31.1
+  # (fixed 1.29.9, 1.30.6, 1.31.2). Unverified.
+  - name: istio
+    purl: pkg:generic/istio/istio
+    cpes:
+      - "cpe:2.3:a:istio:istio:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    version_type: semver
+    ranges:
+      - {lower: "1.29.0", upper: "1.29.9", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+      - {lower: "1.30.0", upper: "1.30.6", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+      - {lower: "1.31.0", upper: "1.31.2", lower_inclusive: true, upper_inclusive: false, scheme: semver}
+
+  # --- FFmpeg, Apache Arrow, ClickHouse (Req 15.7): bundle/link Brotli; no verified
+  # fixed releases (Arrow bundles 1.0.9; ClickHouse fix pending per third-party reports).
+  - name: ffmpeg
+    purl: pkg:generic/ffmpeg/ffmpeg
+    cpes:
+      - "cpe:2.3:a:ffmpeg:ffmpeg:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    binaries: ["ffmpeg"]
+  - name: apache-arrow
+    purl: pkg:generic/apache/arrow
+    cpes:
+      - "cpe:2.3:a:apache:arrow:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+  - name: clickhouse
+    purl: pkg:generic/clickhouse/clickhouse
+    cpes:
+      - "cpe:2.3:a:clickhouse:clickhouse:*:*:*:*:*:*:*:*"
+    ecosystem: generic
+    binaries: ["clickhouse", "clickhouse-server"]
+
+# Network rules (16.2): Suricata + WAF, alert and block variants. Endpoint rules (Sigma, Osquery, YARA) follow below (16.3).
+rules:
+  suricata:
+    - name: suricata-http1-response-brotli
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/1.1 response messages that declare Content-Encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Alert only.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        alert http any any -> $HOME_NET any (msg:"CVE-2026-111497 Brotli HTTP/1.1 response with Content-Encoding br and large body"; flow:established,to_client; http.response_header; content:"Content-Encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611100; rev:1;)
+    - name: suricata-http1-response-brotli
+      variant: block
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/1.1 response messages that declare Content-Encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Drops matching traffic.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        drop http any any -> $HOME_NET any (msg:"CVE-2026-111497 Brotli HTTP/1.1 response with Content-Encoding br and large body"; flow:established,to_client; http.response_header; content:"Content-Encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611101; rev:1;)
+    - name: suricata-http1-request-brotli
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/1.1 request messages that declare Content-Encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Alert only.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        alert http any any -> $HTTP_SERVERS any (msg:"CVE-2026-111497 Brotli HTTP/1.1 request with Content-Encoding br and large body"; flow:established,to_server; http.request_header; content:"Content-Encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611102; rev:1;)
+    - name: suricata-http1-request-brotli
+      variant: block
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/1.1 request messages that declare Content-Encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Drops matching traffic.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        drop http any any -> $HTTP_SERVERS any (msg:"CVE-2026-111497 Brotli HTTP/1.1 request with Content-Encoding br and large body"; flow:established,to_server; http.request_header; content:"Content-Encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611103; rev:1;)
+    - name: suricata-http2-response-brotli
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/2 response messages that declare content-encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Alert only.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        alert http2 any any -> $HOME_NET any (msg:"CVE-2026-111497 Brotli HTTP/2 response with Content-Encoding br and large body"; flow:established,to_client; http.header; content:"content-encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611104; rev:1;)
+    - name: suricata-http2-response-brotli
+      variant: block
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/2 response messages that declare content-encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Drops matching traffic.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        drop http2 any any -> $HOME_NET any (msg:"CVE-2026-111497 Brotli HTTP/2 response with Content-Encoding br and large body"; flow:established,to_client; http.header; content:"content-encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611105; rev:1;)
+    - name: suricata-http2-request-brotli
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/2 request messages that declare content-encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Alert only.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        alert http2 any any -> $HTTP_SERVERS any (msg:"CVE-2026-111497 Brotli HTTP/2 request with Content-Encoding br and large body"; flow:established,to_server; http.header; content:"content-encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611106; rev:1;)
+    - name: suricata-http2-request-brotli
+      variant: block
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags HTTP/2 request messages that declare content-encoding: br and a Content-Length above 1 MiB. Matches observable properties only (header plus declared size); it does not parse the Brotli stream or any exploit payload. HTTP/2 uses lowercase header names, hence the separate http2 rule. Drops matching traffic.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Brotli over h2c or after TLS offload is only visible where Suricata sees plaintext.
+      body: |
+        drop http2 any any -> $HTTP_SERVERS any (msg:"CVE-2026-111497 Brotli HTTP/2 request with Content-Encoding br and large body"; flow:established,to_server; http.header; content:"content-encoding|3a 20|br"; nocase; http.content_len; byte_test:10,>,1048576,0,string,dec; classtype:attempted-user; sid:9611107; rev:1;)
+  waf:
+    - name: waf-brotli-request-block-switch
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Matches requests whose Content-Encoding lists br and whose declared Content-Length exceeds 1 MiB, as a proxy for streams that could carry the malformed block-switch pattern. A WAF cannot decode Brotli, so the block-switch structure itself is not inspected and no exploit bytes are encoded here. Log only.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Chunked responses without Content-Length are not matched (false negative).
+      body: |
+        SecRule REQUEST_HEADERS:Content-Encoding "@rx (?i)(?:^|[\s,])br(?:[\s,;]|$)" "id:9611110,phase:1,t:none,pass,log,chain,msg:'CVE-2026-111497 Brotli request with oversized body (block-switch candidate)',tag:'CVE-2026-111497',severity:'CRITICAL'"
+            SecRule REQUEST_HEADERS:Content-Length "@gt 1048576" "t:none"
+    - name: waf-brotli-request-block-switch
+      variant: block
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Matches requests whose Content-Encoding lists br and whose declared Content-Length exceeds 1 MiB, as a proxy for streams that could carry the malformed block-switch pattern. A WAF cannot decode Brotli, so the block-switch structure itself is not inspected and no exploit bytes are encoded here. Denies with 403.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Chunked responses without Content-Length are not matched (false negative).
+      body: |
+        SecRule REQUEST_HEADERS:Content-Encoding "@rx (?i)(?:^|[\s,])br(?:[\s,;]|$)" "id:9611111,phase:1,t:none,deny,status:403,log,chain,msg:'CVE-2026-111497 Brotli request with oversized body (block-switch candidate)',tag:'CVE-2026-111497',severity:'CRITICAL'"
+            SecRule REQUEST_HEADERS:Content-Length "@gt 1048576" "t:none"
+    - name: waf-brotli-response-block-switch
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Matches responses whose Content-Encoding lists br and whose declared Content-Length exceeds 1 MiB, as a proxy for streams that could carry the malformed block-switch pattern. A WAF cannot decode Brotli, so the block-switch structure itself is not inspected and no exploit bytes are encoded here. Log only.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Chunked responses without Content-Length are not matched (false negative).
+      body: |
+        SecRule RESPONSE_HEADERS:Content-Encoding "@rx (?i)(?:^|[\s,])br(?:[\s,;]|$)" "id:9611112,phase:3,t:none,pass,log,chain,msg:'CVE-2026-111497 Brotli response with oversized body (block-switch candidate)',tag:'CVE-2026-111497',severity:'CRITICAL'"
+            SecRule RESPONSE_HEADERS:Content-Length "@gt 1048576" "t:none"
+    - name: waf-brotli-response-block-switch
+      variant: block
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Matches responses whose Content-Encoding lists br and whose declared Content-Length exceeds 1 MiB, as a proxy for streams that could carry the malformed block-switch pattern. A WAF cannot decode Brotli, so the block-switch structure itself is not inspected and no exploit bytes are encoded here. Denies with 403.
+      false_positives: >-
+        Legitimate large Brotli transfers (software downloads, bundled JS/CSS, API exports, CDN or object-store traffic) exceed the size threshold without being malicious; size is an anomaly heuristic, not proof of a malformed stream. Chunked responses without Content-Length are not matched (false negative).
+      body: |
+        SecRule RESPONSE_HEADERS:Content-Encoding "@rx (?i)(?:^|[\s,])br(?:[\s,;]|$)" "id:9611113,phase:3,t:none,deny,status:403,log,chain,msg:'CVE-2026-111497 Brotli response with oversized body (block-switch candidate)',tag:'CVE-2026-111497',severity:'CRITICAL'"
+            SecRule RESPONSE_HEADERS:Content-Length "@gt 1048576" "t:none"
+
+  # Endpoint rules (16.3): observable properties only (versions, loaded libraries, process
+  # lineage, crashes). Alert-only: a host-side rule cannot block a decoder crash.
+  sigma:
+    - name: sigma-brotli-host-abnormal-child-process
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags shells, download tools and script interpreters spawned directly by node, bun, envoy or dotnet on Linux. Brotli-decoding services rarely spawn these; the rule reports lineage only and does not inspect Brotli input or exploit content.
+      false_positives: >-
+        Build tools, deployment scripts, CI agents, dev servers and applications that deliberately shell out (npm scripts, child_process usage) spawn these children legitimately. Tune with parent command-line or user allow-lists.
+      body: |
+        title: CVE-2026-111497 Abnormal Child Process of Brotli-Using Runtime
+        id: 7d1c0a52-9611-4a11-8c97-0000a1b2c301
+        status: experimental
+        description: Shell, download tool or interpreter spawned by node, bun, envoy or dotnet (possible post-exploitation of a vulnerable Brotli decoder; lineage heuristic only).
+        references:
+          - https://nvd.nist.gov/vuln/detail/CVE-2026-111497
+        tags:
+          - cve.2026.111497
+        logsource:
+          category: process_creation
+          product: linux
+        detection:
+          selection_parent:
+            ParentImage|endswith:
+              - '/node'
+              - '/bun'
+              - '/envoy'
+              - '/dotnet'
+          selection_child:
+            Image|endswith:
+              - '/sh'
+              - '/bash'
+              - '/dash'
+              - '/zsh'
+              - '/curl'
+              - '/wget'
+              - '/nc'
+              - '/python3'
+              - '/perl'
+          condition: selection_parent and selection_child
+        falsepositives:
+          - Build, deployment and CI tooling run by node or dotnet
+        level: medium
+    - name: sigma-brotli-host-runtime-sigsegv
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Flags abnormal termination by SIGSEGV (signal 11) of node, bun, envoy or dotnet recorded by Linux auditd. A memory-corruption bug in a decoder can surface as a crash; the rule reports the crash only.
+      false_positives: >-
+        Segmentation faults from unrelated bugs, native add-ons, out-of-memory conditions or faulty hardware produce the same record. A crash is a prompt to investigate, not proof of exploitation.
+      body: |
+        title: CVE-2026-111497 SIGSEGV of Brotli-Using Runtime
+        id: 7d1c0a52-9611-4a11-8c97-0000a1b2c302
+        status: experimental
+        description: auditd ANOM_ABEND with signal 11 for node, bun, envoy or dotnet (crash heuristic for a possible Brotli decoder memory-corruption trigger).
+        references:
+          - https://nvd.nist.gov/vuln/detail/CVE-2026-111497
+        tags:
+          - cve.2026.111497
+        logsource:
+          product: linux
+          service: auditd
+        detection:
+          selection:
+            type: 'ANOM_ABEND'
+            sig: '11'
+            comm:
+              - 'node'
+              - 'bun'
+              - 'envoy'
+              - 'dotnet'
+          condition: selection
+        falsepositives:
+          - Unrelated segmentation faults in the same runtimes
+        level: medium
+  osquery:
+    - name: osquery-brotli-runtime-child-processes
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Lists shells, download tools and interpreters whose parent process is node, bun, envoy or dotnet. Reports process lineage only.
+      false_positives: >-
+        Build tools, dev servers, CI agents and applications that intentionally spawn shells or interpreters (npm scripts, child_process) appear here. Allow-list known parents and command lines.
+      body: |
+        SELECT p.pid AS parent_pid, p.name AS parent_name, c.pid AS child_pid, c.name AS child_name, c.path AS child_path, c.cmdline AS child_cmdline
+        FROM processes c JOIN processes p ON c.parent = p.pid
+        WHERE p.name IN ('node', 'bun', 'envoy', 'dotnet')
+          AND c.name IN ('sh', 'bash', 'dash', 'zsh', 'curl', 'wget', 'nc', 'python3', 'perl')
+    - name: osquery-brotli-loaded-vulnerable-libbrotlidec
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Lists running processes that have libbrotlidec mapped at a file version in the pack range (1.0.3 to 1.2.0, per pack hints; the retrieved CVE record wins). Version is taken from the library file name, so builds with unversioned names are not matched.
+      false_positives: >-
+        Distribution packages may backport the fix without changing the shared-object file name, so a matching file name does not prove the code is vulnerable. Check the package changelog or vendor advisory.
+      body: |
+        SELECT DISTINCT p.pid, p.name, p.path AS process_path, m.path AS library_path
+        FROM process_memory_map m JOIN processes p ON p.pid = m.pid
+        WHERE m.path LIKE '%libbrotlidec.so%'
+          AND (m.path LIKE '%libbrotlidec.so.1.0.3' OR m.path LIKE '%libbrotlidec.so.1.0.4'
+            OR m.path LIKE '%libbrotlidec.so.1.0.5' OR m.path LIKE '%libbrotlidec.so.1.0.6'
+            OR m.path LIKE '%libbrotlidec.so.1.0.7' OR m.path LIKE '%libbrotlidec.so.1.0.8'
+            OR m.path LIKE '%libbrotlidec.so.1.0.9' OR m.path LIKE '%libbrotlidec.so.1.1.0'
+            OR m.path LIKE '%libbrotlidec.so.1.2.0')
+    - name: osquery-brotli-vulnerable-libbrotlidec-files
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Lists libbrotlidec shared-object files under common library directories whose file name carries a version in the pack range (1.0.3 to 1.2.0). Presence only; says nothing about whether a process loads the file.
+      false_positives: >-
+        Unused or backport-patched copies keep the same file name. Libraries in other directories, or bundled inside binaries, are not found.
+      body: |
+        SELECT path, filename, size, mtime
+        FROM file
+        WHERE (path LIKE '/usr/lib/%/libbrotlidec.so.%' OR path LIKE '/usr/lib64/libbrotlidec.so.%'
+            OR path LIKE '/usr/local/lib/libbrotlidec.so.%' OR path LIKE '/lib/%/libbrotlidec.so.%')
+          AND filename IN ('libbrotlidec.so.1.0.3', 'libbrotlidec.so.1.0.4', 'libbrotlidec.so.1.0.5',
+            'libbrotlidec.so.1.0.6', 'libbrotlidec.so.1.0.7', 'libbrotlidec.so.1.0.8',
+            'libbrotlidec.so.1.0.9', 'libbrotlidec.so.1.1.0', 'libbrotlidec.so.1.2.0')
+  yara:
+    - name: yara_brotli_decoder_vulnerable_version
+      variant: alert
+      reference: >-
+        Datadog Security Labs and Red Hat RHSB-2026-015 reporting on CVE-2026-111497 (third-party; see pack notes.provenance; confirm against the retrieved CVE record)
+      description: >-
+        Matches files that contain the BrotliDecoderDecompressStream symbol and a brotli version string in the pack range (1.0.3 to 1.2.0), mirroring the strings/symbol heuristic of the binary scanner. Matches static strings only.
+      false_positives: >-
+        Version strings can be stale, quoted in docs or changelogs, or belong to a different component; vendors may backport fixes without changing the string. Stripped or obfuscated builds are missed. Only the first 64 MiB of a file is considered by the rule.
+      body: |
+        rule yara_brotli_decoder_vulnerable_version
+        {
+            meta:
+                cve = "CVE-2026-111497"
+                description = "Brotli decoder symbol plus version string in 1.0.3-1.2.0 (heuristic)"
+            strings:
+                $sym = "BrotliDecoderDecompressStream" ascii
+                $ver = /brotli[ \t:=\/_\-]{0,3}v?(1\.0\.[3-9]|1\.1\.0|1\.2\.0)[^0-9.]/ nocase
+            condition:
+                filesize < 64MB and $sym and $ver
+        }
+remediation:
+  fixed_versions:
+    - {line: "1.0", version: "1.0.10"}
+    - {line: "1.1", version: "1.1.1"}
+    - {line: "1.2", version: "1.2.1"}
+  commands:
+    - {manager: pip, command: 'pip install --upgrade "brotli>=1.2.1"'}
+    - {manager: pip, command: 'pip install --upgrade "brotlicffi>=1.2.1.0"'}
+    - {manager: npm, command: "npm install --global npm@latest  # then upgrade Node.js to 22.23.4, 24.22.1 or 26.12.1"}
+  mitigations:
+    - title: Strip Brotli from Accept-Encoding / reject Content-Encoding br at the edge
+      description: >-
+        Interim control until patched runtimes and libraries are deployed. Prevents
+        untrusted Brotli streams from reaching a vulnerable decoder.
+      kind: generic
+  notes:
+    - "Upgrading a top-level brotli dependency does not patch binaries that bundle their own decoder copy."
+
+notes:
+  cwe: "CWE-787 (out-of-bounds write); source: requester-supplied (requirements 15.8); confirm against the retrieved CVE record."
+  cvss: "CVSS v4.0 9.2 (Critical) as reported in the CVE record per Datadog Security Labs; other aggregators show 9.8 (likely CVSS v3.x). Source attribution must come from the retrieved CVE record."
+  provenance: "Ranges for Google brotli, Node.js, Bun, brotlicffi were supplied by the requester (requirements 15.2-15.5); .NET, Istio and Envoy details are from third-party reporting (Semgrep, Red Hat RHSB-2026-015, Sysdig, Datadog). The official CVE record was not retrievable offline at authoring time."
+  unverified: "All CPEs, PURLs, the Python brotli range, .NET/Istio ranges, and fixed lines 1.0.10 and 1.1.1 are unverified. Third-party reports confirm upstream fix 1.2.1 only. The retrieved CVE record wins on conflict (Req 15.9)."
+  ranges_supplied_by: "requester; verify against the official CVE record at implementation time (Req 15.10)"

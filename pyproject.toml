@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cve-sentinel"
+version = "0.1.0"
+description = "CVE-agnostic vulnerability scanning framework driven by CVE JSON 5.x records and Detection Packs"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "pydantic==2.14.4",
+    "typer==0.29.3",
+    "httpx==0.29.0",
+    "pyyaml==6.0.4",
+    "jsonschema==4.26.0",
+    "packaging==26.4",
+    "semver==3.2.0",
+    "jinja2==3.1.6",
+]
+
+[project.optional-dependencies]
+aws = ["boto3==1.44.19"]
+azure = ["azure-identity==1.27.1", "azure-mgmt-compute==39.0.0", "azure-containerregistry==1.2.0"]
+gcp = ["google-cloud-os-config==1.26.0", "google-cloud-artifact-registry==1.23.0"]
+k8s = ["kubernetes==37.0.3"]
+ssh = ["paramiko==5.1.0"]
+winrm = ["pywinrm==0.5.0"]
+dev = ["hypothesis==6.170.29", "pytest==9.2.0"]
+
+[project.scripts]
+cve-sentinel = "cve_sentinel.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cve_sentinel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
